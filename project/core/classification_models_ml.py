@@ -4,7 +4,7 @@ from sklearn.linear_model import Perceptron, SGDClassifier, LogisticRegression, 
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.svm import SVC
-from xgboost import XGBClassifier
+# from xgboost import XGBClassifier
 from data_processing import DataProcessing
 
 class SkLearnModelFactory(ABC):

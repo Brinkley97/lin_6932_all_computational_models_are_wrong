@@ -1,7 +1,12 @@
 import os
 import json
 
+import numpy as np
 import pandas as pd
+
+from sklearn.model_selection import train_test_split
+
+
 
 
 class DataProcessing:
@@ -102,13 +107,13 @@ class DataProcessing:
             f"Unsupported file type: {file_type}"
         )
 
+    
     @staticmethod
     def save_to_file(
         data,
         path: str,
         prefix: str,
         save_file_type: str,
-        include_version: bool = True,
         append: bool = False,
         **kwargs,
     ) -> None:
@@ -118,21 +123,10 @@ class DataProcessing:
 
         os.makedirs(path, exist_ok=True)
 
-        next_number = None
-
-        if include_version and not append:
-            next_number = DataProcessing.get_next_file_number(
-                path=path,
-                prefix=prefix,
-            )
 
         if save_file_type == "json":
 
-            file_name = (
-                f"{prefix}-v{next_number}.json"
-                if include_version
-                else f"{prefix}.json"
-            )
+            file_name = f"{prefix}.json"
 
             file_path = os.path.join(
                 path,
@@ -174,11 +168,7 @@ class DataProcessing:
 
             else:
 
-                file_name = (
-                    f"{prefix}-v{next_number}.csv"
-                    if include_version
-                    else f"{prefix}.csv"
-                )
+                file_name = f"{prefix}.csv"
 
                 file_path = os.path.join(
                     path,
@@ -305,13 +295,81 @@ class DataProcessing:
         """Shuffle the data"""
         df = df.sample(frac=1, random_state=random_state).reset_index(drop=True)
         return df
+
+
+    def split_data(
+            features_df, 
+            labels_df,
+            random_state,
+            test_size=None,
+            **kwargs):
+        """
+        Split features and labels into train/test or train/val/test sets.
         
+        Parameters
+        ----------
+        features_df : pd.DataFrame or np.ndarray
+            Features to split
+        labels_df : pd.DataFrame
+            Label columns (e.g., ['Sentence Label', 'Author Type'])
+        test_size : float, default=0.2
+            Fraction for test set
+        val_size : float, default=None
+            Fraction for validation set (if None, only train/test split)
+        random_state : int, default=42
+            Random seed for reproducibility
+        stratify_by : str, default=None
+            Column name to stratify on (e.g., 'Sentence Label')
+            If None, no stratification is used
+        
+        Returns
+        -------
+        tuple
+            If val_size is None: (X_train, X_test, y_train, y_test)
+            If val_size is set: (X_train, X_val, X_test, y_train, y_val, y_test)
+        
+        Examples
+        --------
+        # 2-way split with stratification
+        X_train, X_test, y_train, y_test = split_data(
+            features, labels, stratify_by='Sentence Label'
+        )
+        
+        # 3-way split (60% train, 20% val, 20% test)
+        X_train, X_val, X_test, y_train, y_val, y_test = split_data(
+            features, labels, val_size=0.2, stratify_by='Sentence Label'
+        )
+        """
+        
+        return train_test_split(
+            features_df, 
+            labels_df, 
+            test_size=test_size, 
+            random_state=random_state,
+        )
+
+
+    def array_to_df(data: np.array) -> pd.DataFrame:
+        """Convert a numpy array to a DataFrame
+        
+        Parameters:
+        -----------
+        data: `np.array`
+            An array containing the data to convert to a DataFrame
+
+        Returns:
+        --------
+        `pd.Series`
+            A Series containing the data
+        """
+        return pd.Series(data)
     # ==============================================================
     # FINANCIAL PHRASEBANK
     # ==============================================================
     def load_financial_phrasebank_dataset(
         script_dir: str,
         encoding: str,
+        file_type: str,
     ) -> pd.DataFrame:
         """
         File:
@@ -320,41 +378,53 @@ class DataProcessing:
         Format:
             sentence@label
         """
-
-        fpb_path = os.path.join(
-            script_dir,
-            "project",
-            "sentiment-financialPhraseBank",
-            "sentiment-fpb.txt",
-        )
-
-        fpb_df = DataProcessing.load_from_file(
-            fpb_path,
-            file_type="txt",
-            encoding=encoding,
-        )
-
-        records = []
-
-        for line in fpb_df["Text"]:
-
-            if "@" not in line:
-                continue
-
-            sentence, sentiment = (
-                line.rsplit("@", 1)
+        if file_type == 'txt':
+            fpb_path = os.path.join(
+                script_dir,
+                "project",
+                "sentiment-financialPhraseBank",
+                "sentiment-fpb.txt",
             )
 
-            records.append(
-                {
-                    "sentence": sentence.strip(),
-                    "sentiment": sentiment.strip(),
-                }
+            fpb_df = DataProcessing.load_from_file(
+                fpb_path,
+                file_type="txt",
+                encoding=encoding,
             )
 
-        fpb_df = pd.DataFrame(
-            records
-        )
+            records = []
+
+            for line in fpb_df["Text"]:
+
+                if "@" not in line:
+                    continue
+
+                sentence, sentiment = (
+                    line.rsplit("@", 1)
+                )
+
+                records.append(
+                    {
+                        "sentence": sentence.strip(),
+                        "sentiment": sentiment.strip(),
+                    }
+                )
+
+            fpb_df = pd.DataFrame(
+                records
+            )
+        elif file_type == 'csv':
+            fpb_path = os.path.join(
+                script_dir,
+                "project",
+                "sentiment-financialPhraseBank",
+                "sentiment-fpb.csv",
+            )
+                
+            fpb_df = DataProcessing.load_from_file(
+                fpb_path,
+                file_type="csv",
+            )
 
         fpb_df = DataProcessing.standardize_columns(
             df=fpb_df,
