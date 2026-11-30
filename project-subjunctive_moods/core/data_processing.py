@@ -615,8 +615,8 @@ class DataProcessing:
                 low_memory=False
             )
 
-            text_col = amazon_df.columns[0]
-            label_col = amazon_df.columns[1]
+            text_col = 'review_body'
+            label_col = 'star_rating'
 
             amazon_df = DataProcessing.standardize_columns(
                 df=amazon_df,
@@ -625,7 +625,7 @@ class DataProcessing:
                 standardized_text_col="Base Text Document",
                 standardized_label_col="Sentiment Ground Truth",
             )
-
+            amazon_df['star_rating'] = amazon_df['Sentiment Ground Truth']
 
             amazon_df["Dataset Name"] = "amazon_sentiment"
             amazon_df["Data Split"] = "all"
