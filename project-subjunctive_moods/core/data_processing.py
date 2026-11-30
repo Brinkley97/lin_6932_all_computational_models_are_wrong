@@ -466,8 +466,8 @@ class DataProcessing:
         imdb_path = os.path.join(
             script_dir,
             "project",
-            "sentiment-imdb",
-            f"sentiment-imdb-{data_split}.csv",
+            f"sentiment-imdb-{data_split}-relabelled",
+            f"sentiment-imdb-{data_split}-relabelled.csv",
         )
 
         imdb_df = DataProcessing.load_from_file(
@@ -585,6 +585,7 @@ class DataProcessing:
     # ==============================================================
     def load_amazon_dataset(
         script_dir: str,
+        full_dataset: bool
     ) -> pd.DataFrame:
         """
         File:
@@ -598,36 +599,58 @@ class DataProcessing:
         second column as the sentiment label.
         """
 
-        amazon_path = os.path.join(
-            script_dir,
-            "project",
-            "sentiment-amazon",
-            "sentiment-amazon.tsv",
-        )
+        if full_dataset:
+            amazon_path = os.path.join(
+                script_dir,
+                "project",
+                "sentiment-amazon",
+                "sentiment-amazon.tsv",
+            )
 
-        amazon_df = DataProcessing.load_from_file(
-            amazon_path,
-            file_type="csv",
-            sep="\t",
-            on_bad_lines='skip', 
-            low_memory=False
-        )
+            amazon_df = DataProcessing.load_from_file(
+                amazon_path,
+                file_type="csv",
+                sep="\t",
+                on_bad_lines='skip', 
+                low_memory=False
+            )
 
-        text_col = amazon_df.columns[0]
-        label_col = amazon_df.columns[1]
+            text_col = amazon_df.columns[0]
+            label_col = amazon_df.columns[1]
 
-        amazon_df = DataProcessing.standardize_columns(
-            df=amazon_df,
-            text_col=text_col,
-            label_col=label_col,
-            standardized_text_col="Base Text Document",
-            standardized_label_col="Sentiment Ground Truth",
-        )
+            amazon_df = DataProcessing.standardize_columns(
+                df=amazon_df,
+                text_col=text_col,
+                label_col=label_col,
+                standardized_text_col="Base Text Document",
+                standardized_label_col="Sentiment Ground Truth",
+            )
 
-        amazon_df["Dataset Name"] = "amazon_sentiment"
-        amazon_df["Data Split"] = "all"
-        amazon_df["Original Source"] = (
-            "https://web.archive.org/web/20201127142707if_/https://s3.amazonaws.com/amazon-reviews-pds/tsv/amazon_reviews_us_Office_Products_v1_00.tsv.gz"
-        )
 
-        return amazon_df
+            amazon_df["Dataset Name"] = "amazon_sentiment"
+            amazon_df["Data Split"] = "all"
+            amazon_df["Original Source"] = (
+                "https://web.archive.org/web/20201127142707if_/https://s3.amazonaws.com/amazon-reviews-pds/tsv/amazon_reviews_us_Office_Products_v1_00.tsv.gz"
+            )
+
+            return amazon_df
+        elif full_dataset == False:
+                amazon_path = os.path.join(
+                    script_dir,
+                    "project",
+                    "sentiment-amazon101",
+                    "sentiment-amazon101.csv"
+                )
+
+                amazon_df = DataProcessing.load_from_file(
+                    amazon_path,
+                    file_type="csv",
+                    sep=",",
+                    on_bad_lines='skip', 
+                    low_memory=False
+                )
+
+                return amazon_df
+
+
+
