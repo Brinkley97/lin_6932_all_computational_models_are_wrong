@@ -363,6 +363,38 @@ class DataProcessing:
             A Series containing the data
         """
         return pd.Series(data)
+
+    # ==============================================================
+    # PREDICTIVE DISCOURSE: TOLSA
+    # ==============================================================
+    def load_tolsa_dataset(
+        script_dir: str,
+        cross_domain: str
+    ) -> pd.DataFrame:
+
+        if cross_domain: 
+            tolsa_path = os.path.join(
+                script_dir,
+                "project",
+                "tolsa",
+                "cross_domain",
+                "tolsa_naacl_2026_2027_main_columns_v1.csv",
+            )
+
+            tolsa_df = DataProcessing.load_from_file(
+                tolsa_path,
+                file_type="csv",
+            )
+
+            tolsa_df["Base Text Document"] = tolsa_df["Base Sentence"]
+            tolsa_df["Predictive Discourse - TOLSA Ground Truth"] = tolsa_df["Ground Truth"]
+
+            tolsa_df["Dataset Name"]    = "TOLSA NAACL 26-27"
+            tolsa_df["Data Split"]      = "all"
+            tolsa_df["Original Source"] = "https://github.com/ufdatastudio/predictions"
+
+            return tolsa_df
+
     # ==============================================================
     # FINANCIAL PHRASEBANK
     # ==============================================================
@@ -495,7 +527,7 @@ class DataProcessing:
     def load_semeval_2019_dataset(
         script_dir: str,
         data_split: str,
-        out_domain: bool = False
+        cross_domain: bool = False
     ) -> pd.DataFrame:
         """
         data_split:
@@ -504,7 +536,7 @@ class DataProcessing:
             test
         """
 
-        if out_domain is False:
+        if cross_domain is False:
 
             valid_splits = [
                 "train",
@@ -546,12 +578,12 @@ class DataProcessing:
 
             return semeval_df
 
-        if out_domain:
+        if cross_domain:
             semeval_path = os.path.join(
                 script_dir,
                 "project",
                 "suggestions-semeval_2019_task",
-                "out-domain",
+                "cross_domain",
                 f"suggestions-semeval_2019_task-{data_split}.csv"                
             )
 
@@ -560,18 +592,8 @@ class DataProcessing:
                 file_type="csv",
             )
 
-            text_col = semeval_df.columns[1]
-            label_col = semeval_df.columns[-1]
-
-            semeval_df = DataProcessing.standardize_columns(
-                df=semeval_df,
-                text_col=text_col,
-                label_col=label_col,
-                standardized_text_col="Base Text Document",
-                standardized_label_col="Subjunctive Mood - Suggestions Ground Truth",
-            )
-
             return semeval_df
+    
     # ==============================================================
     # YOUTUBE SUGGESTIONS
     # ==============================================================
