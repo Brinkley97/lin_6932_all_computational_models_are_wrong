@@ -495,6 +495,7 @@ class DataProcessing:
     def load_semeval_2019_dataset(
         script_dir: str,
         data_split: str,
+        out_domain: bool = False
     ) -> pd.DataFrame:
         """
         data_split:
@@ -503,46 +504,74 @@ class DataProcessing:
             test
         """
 
-        valid_splits = [
-            "train",
-            "val",
-            "test",
-        ]
+        if out_domain is False:
 
-        if data_split not in valid_splits:
-            raise ValueError(
-                f"data_split must be one of {valid_splits}"
+            valid_splits = [
+                "train",
+                "val",
+                "test",
+            ]
+
+            if data_split not in valid_splits:
+                raise ValueError(
+                    f"data_split must be one of {valid_splits}"
+                )
+
+            semeval_path = os.path.join(
+                script_dir,
+                "project",
+                "suggestions-semeval_2019_task",
+                f"suggestions-semeval-task_a-{data_split}.csv",
             )
 
-        semeval_path = os.path.join(
-            script_dir,
-            "project",
-            "suggestions-semeval_2019_task",
-            f"suggestions-semeval-task_a-{data_split}.csv",
-        )
+            semeval_df = DataProcessing.load_from_file(
+                semeval_path,
+                file_type="csv",
+            )
 
-        semeval_df = DataProcessing.load_from_file(
-            semeval_path,
-            file_type="csv",
-        )
+            text_col = semeval_df.columns[1]
+            label_col = semeval_df.columns[-1]
 
-        text_col = semeval_df.columns[1]
-        label_col = semeval_df.columns[-1]
+            semeval_df = DataProcessing.standardize_columns(
+                df=semeval_df,
+                text_col=text_col,
+                label_col=label_col,
+                standardized_text_col="Base Text Document",
+                standardized_label_col="Subjunctive Mood - Suggestions Ground Truth",
+            )
 
-        semeval_df = DataProcessing.standardize_columns(
-            df=semeval_df,
-            text_col=text_col,
-            label_col=label_col,
-            standardized_text_col="Base Text Document",
-            standardized_label_col="Subjunctive Mood - Suggestions Ground Truth",
-        )
+            semeval_df["Dataset Name"] = f"semeval_2019_suggestion_mining-{data_split}"
+            semeval_df["Data Split"] = data_split
+            semeval_df["Original Source"] =  "https://github.com/Semeval2019Task9/Subtask-A"
 
-        semeval_df["Dataset Name"] = "semeval_2019_suggestion_mining"
-        semeval_df["Data Split"] = data_split
-        semeval_df["Original Source"] =  "https://github.com/Semeval2019Task9/Subtask-A"
+            return semeval_df
 
-        return semeval_df
+        if out_domain:
+            semeval_path = os.path.join(
+                script_dir,
+                "project",
+                "suggestions-semeval_2019_task",
+                "out-domain",
+                f"suggestions-semeval_2019_task-{data_split}.csv"                
+            )
 
+            semeval_df = DataProcessing.load_from_file(
+                semeval_path,
+                file_type="csv",
+            )
+
+            text_col = semeval_df.columns[1]
+            label_col = semeval_df.columns[-1]
+
+            semeval_df = DataProcessing.standardize_columns(
+                df=semeval_df,
+                text_col=text_col,
+                label_col=label_col,
+                standardized_text_col="Base Text Document",
+                standardized_label_col="Subjunctive Mood - Suggestions Ground Truth",
+            )
+
+            return semeval_df
     # ==============================================================
     # YOUTUBE SUGGESTIONS
     # ==============================================================
@@ -638,8 +667,8 @@ class DataProcessing:
                 amazon_path = os.path.join(
                     script_dir,
                     "project",
-                    "sentiment-amazon101",
-                    "sentiment-amazon101.csv"
+                    "sentiment-amazon",
+                    "sentiment-amazon-subsample.csv"
                 )
 
                 amazon_df = DataProcessing.load_from_file(
