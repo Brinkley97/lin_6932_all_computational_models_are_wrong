@@ -704,4 +704,30 @@ class DataProcessing:
                 return amazon_df
 
 
+    # ==============================================================
+    # SENTIMENT DATASETS: FPB + IMDB + AMAZON
+    # ==============================================================
+    def load_sentiment_dataset(
+        script_dir: str,
+        cross_domain: bool
+    ) -> pd.DataFrame:
 
+        if cross_domain:
+            amazon_path = os.path.join(
+                script_dir,
+                "project",
+                "sentiment_combined",
+                "cross_domain",
+                "sentiment-fpb_imdb_amazon.csv"
+            )
+
+            amazon_df = DataProcessing.load_from_file(
+                amazon_path,
+                file_type="csv",
+                sep=",",
+                on_bad_lines='skip', 
+                low_memory=False
+            )
+
+            return amazon_df
+# data/project/sentiment_combined/cross_domain/sentiment-fpb_imdb_amazon.csv
